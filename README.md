@@ -1,92 +1,69 @@
 # Os Doces da Pati
 
-Site no ar: https://doces-da-pati.vercel.app
+[![CI](https://github.com/eovitu/doces-da-pati/actions/workflows/ci.yml/badge.svg)](https://github.com/eovitu/doces-da-pati/actions/workflows/ci.yml)
 
-Vitrine digital da Os Doces da Pati, uma doceria de bairro na zona sul de
-São Paulo: mostra os produtos com fotos e preços, e transforma isso em
-pedido pelo WhatsApp — sem loja física online, sem catálogo impresso, sem
-depender de rede social pra vender.
+Loja online de uma doceria da zona sul de São Paulo, feita para uma cliente real.
+O cliente escolhe os doces, monta o carrinho e envia o pedido pelo WhatsApp.
+A dona da loja atualiza os produtos em uma área administrativa.
+
+**No ar:** <https://doces-da-pati.vercel.app>
+
+**Stack:** Next.js, React, TypeScript, Firebase (Firestore, Auth e Storage) e Vercel.
+
+![Página inicial da loja Os Doces da Pati](public/compartilhamento-pati-v2.jpg)
+
+## O que o site faz
+
+- Mostra o cardápio com fotos, preços e destaques.
+- Guarda o carrinho no navegador e monta a mensagem do pedido para o WhatsApp.
+- Permite criar, editar, ordenar e desativar produtos em `/admin`, além de mudar os dados da loja e da entrega.
+- Publica sitemap, metadados e o cardápio em dados estruturados, para o Google entender os produtos.
 
 ## Decisões técnicas
 
-- **Next.js na Vercel** — deploy automático a cada push, sem servidor pra
-  manter, plano gratuito (Hobby) cobre a necessidade da loja.
-- **Firebase (plano Spark) como backend opcional** — Firestore guarda os
-  produtos e Storage as fotos, mas o site funciona com dados de exemplo
-  mesmo sem Firebase configurado; isso separa "montar o layout" de
-  "configurar infraestrutura".
-- **Pedido via WhatsApp, não checkout** — um link `wa.me` com mensagem
-  pronta resolve o problema real (fechar o pedido) sem a complexidade de
-  carrinho, gateway de pagamento ou conta de cliente.
-- **Tudo gratuito por design** — a régua de custo é R$0 de infraestrutura;
-  o único custo eventual é domínio próprio, e é opcional.
+- **Pedido pelo WhatsApp.** A loja já vendia assim. O site organiza o pedido, e a conversa e o pagamento continuam lá.
+- **Acesso controlado no banco.** As regras do Firestore liberam a leitura da vitrine e só aceitam escrita de contas administradoras. Elas têm testes no emulador.
+- **Custo zero de infraestrutura.** O projeto usa os planos gratuitos do Firebase e da Vercel.
 
-## Estrutura do projeto
+## Como executar
 
-```
-src/
-  app/            páginas (Next.js App Router)
-  components/     componentes de UI (ex.: ProdutoCard)
-  lib/            firebase.ts (init do SDK), produtos.ts (busca de dados,
-                  alterna seed local/Firestore), whatsapp.ts (monta o link de pedido)
-  data/           produtos-seed.ts — dados reais do catálogo, também usados
-                  pelo script scripts/seed-firestore.mts
-  types/          tipos TypeScript (Produto, Categoria, LojaInfo, EntregaConfig)
-```
-
-## Como rodar o projeto hoje
+Use Node.js 24.
 
 ```bash
-npm install
-cp .env.example .env.local   # já vem pronto pra rodar sem Firebase
-npm run dev                  # http://localhost:3000
-npm run build                # build de produção
-npm run lint                 # lint
+npm ci
+cp .env.example .env.local
+npm run dev
 ```
 
-## Verificação antes de integrar
+Para rodar sem Firebase, mude `NEXT_PUBLIC_USA_FIREBASE` para `false` no `.env.local`.
+O site usa então os produtos de `src/data/produtos-seed.ts`, e o login do `/admin` não funciona.
+Com `true`, preencha também as variáveis `NEXT_PUBLIC_FIREBASE_*`.
 
-Use Node.js 24 e instale exatamente as dependências do lockfile com `npm ci`.
-Os comandos abaixo rodam os testes unitários, lint, build e verificação de
-tipos nessa ordem; o typecheck vem depois do build porque o Next.js gera tipos
-em `.next/types` durante a compilação.
+O site abre em <http://localhost:3000>.
+
+## Testes
 
 ```bash
-npm test
-npm run lint
-npm run build
-npm run typecheck
-# ou o conjunto acima em um único comando:
-npm run verify
+npm run verify       # testes unitários, lint, build e tipos
+npm run test:rules   # regras do Firestore no emulador (exige Java 21)
 ```
 
-A CI (`.github/workflows/ci.yml`) roda `npm ci`, `npm run verify` e
-`npm run test:rules` em pull requests, em pushes para `develop` e quando
-disparada manualmente.
+O CI roda os dois em cada pull request. O `test:rules` não acessa o banco real.
+Os scripts de seed escrevem no Firestore configurado, então não os use como teste.
 
-Para confirmar a CI no commit publicado, compare o SHA de uma execução concluída com sucesso com o SHA do deploy de produção na Vercel.
+## Estrutura
 
-Os testes das Firestore Rules exigem Java 21 e usam o emulador local, iniciado
-com o project ID reservado `demo-pati-rules`:
-
-```bash
-npm run test:rules
+```text
+src/app/          páginas, incluindo /admin, /privacidade e /termos
+src/components/   vitrine, carrinho e telas administrativas
+src/lib/          Firebase, produtos, carrinho, pedido, SEO e testes
+src/data/         catálogo usado sem Firebase
+firestore.rules   regras de acesso ao banco
+storage.rules     regras de acesso às fotos
 ```
 
-Esse comando não publica Rules nem conecta ao banco real. Não rode scripts de
-seed durante a verificação: eles escrevem documentos no Firestore configurado
-e não fazem parte desses testes.
+A configuração do Firebase e da Vercel está em [`docs/SETUP.md`](docs/SETUP.md).
 
-O comportamento é controlado por `NEXT_PUBLIC_USA_FIREBASE` no `.env.local`:
+## Autor
 
-- `false` (padrão) — usa os produtos reais de `src/data/produtos-seed.ts`
-  direto no código. Não precisa de nenhuma configuração externa.
-- `true` — busca os produtos reais na coleção `produtos` do Firestore
-  (exige as variáveis `NEXT_PUBLIC_FIREBASE_*` preenchidas em `.env.local`).
-
-## Onde encontrar o resto
-
-- **Processo, git flow, regras de autoria, estado atual do projeto** →
-  [`CLAUDE.md`](./CLAUDE.md)
-- **Setup único de infraestrutura** (criar o projeto no Firebase, ativar
-  Firestore/Storage, deploy inicial na Vercel) → [`docs/SETUP.md`](./docs/SETUP.md)
+Victor Hugo Araujo: [LinkedIn](https://www.linkedin.com/in/eovitu) · [Portfólio](https://eovitu.com.br)
