@@ -1,5 +1,7 @@
 # Os Doces da Pati
 
+Site no ar: https://doces-da-pati.vercel.app
+
 Vitrine digital da Os Doces da Pati, uma doceria de bairro na zona sul de
 São Paulo: mostra os produtos com fotos e preços, e transforma isso em
 pedido pelo WhatsApp — sem loja física online, sem catálogo impresso, sem
@@ -57,6 +59,10 @@ npm run typecheck
 # ou o conjunto acima em um único comando:
 npm run verify
 ```
+
+A CI (`.github/workflows/ci.yml`) roda `npm ci`, `npm run verify` e
+`npm run test:rules` em pull requests, em pushes para `develop` e quando
+disparada manualmente.
 
 Para confirmar a CI no commit publicado, compare o SHA de uma execução concluída com sucesso com o SHA do deploy de produção na Vercel.
 

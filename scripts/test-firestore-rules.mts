@@ -112,35 +112,37 @@ try {
     await db.collection("pedidos").doc("pedido-existente").set(pedidoValido());
   });
 
-  await criarPedido(anonimo, pedidoValido(), "permitir", "Anônimo cria pedido válido");
-  await criarPedido(anonimo, pedidoValido(20), "permitir", "Anônimo cria pedido com 20 linhas");
-  await criarPedido(anonimo, pedidoValido(21), "permitir", "Anônimo cria pedido com 21 linhas sem cota de aplicação");
-  await criarPedido(anonimo, pedidoValido(100), "permitir", "Anônimo cria pedido com 100 linhas sem cota de aplicação");
+  await criarPedido(anonimo, pedidoValido(), "negar", "Anônimo não cria pedido");
+  await criarPedido(cliente, pedidoValido(), "negar", "Usuário autenticado sem admin não cria pedido");
+  await criarPedido(admin, pedidoValido(), "permitir", "Admin cria pedido válido");
+  await criarPedido(admin, pedidoValido(20), "permitir", "Admin cria pedido com 20 linhas");
+  await criarPedido(admin, pedidoValido(21), "permitir", "Admin cria pedido com 21 linhas sem cota de aplicação");
+  await criarPedido(admin, pedidoValido(100), "permitir", "Admin cria pedido com 100 linhas sem cota de aplicação");
 
   const itemInvalido = pedidoValido();
   itemInvalido.itens[0] = {} as Pedido["itens"][number];
-  await criarPedido(anonimo, itemInvalido, "permitir", "Limitação: a regra não valida o schema de cada item");
+  await criarPedido(admin, itemInvalido, "permitir", "Limitação: a regra não valida o schema de cada item");
 
-  await criarPedido(anonimo, pedidoValido(0), "negar", "Rejeita lista de itens vazia");
+  await criarPedido(admin, pedidoValido(0), "negar", "Rejeita lista de itens vazia");
   for (const indice of [10, 19]) {
     const pedido = pedidoValido(20);
     pedido.itens[indice].quantidade = 0;
-    await criarPedido(anonimo, pedido, "permitir", `Limitação: item inválido na posição ${indice} não é inspecionado`);
+    await criarPedido(admin, pedido, "permitir", `Limitação: item inválido na posição ${indice} não é inspecionado`);
   }
 
   const quantidadeLegitima = pedidoValido();
   quantidadeLegitima.itens[0].quantidade = 1_000_000;
   quantidadeLegitima.subtotal = 1_000_000_000;
   quantidadeLegitima.total = 1_000_000_000;
-  await criarPedido(anonimo, quantidadeLegitima, "permitir", "Aceita quantidade positiva grande sem limitar unidades");
+  await criarPedido(admin, quantidadeLegitima, "permitir", "Aceita quantidade positiva grande sem limitar unidades");
 
   const itemSemCampo = pedidoValido();
   delete (itemSemCampo.itens[0] as Partial<Pedido["itens"][number]>).sabor;
-  await criarPedido(anonimo, itemSemCampo, "permitir", "Limitação: campo obrigatório de item não é verificado");
+  await criarPedido(admin, itemSemCampo, "permitir", "Limitação: campo obrigatório de item não é verificado");
 
   const itemExtra = pedidoValido();
   (itemExtra.itens[0] as Pedido["itens"][number] & { uid: string }).uid = "uid-arbitrario";
-  await criarPedido(anonimo, itemExtra, "permitir", "Limitação: campos extras de item não são verificados");
+  await criarPedido(admin, itemExtra, "permitir", "Limitação: campos extras de item não são verificados");
 
   for (const [nome, alteracao] of [
     ["Rejeita preço negativo", (p: Pedido) => (p.itens[0].precoUnitario = -1)],
@@ -152,12 +154,12 @@ try {
   ] as const) {
     const pedido = pedidoValido();
     alteracao(pedido);
-    await criarPedido(anonimo, pedido, "permitir", `Limitação: ${nome.replace("Rejeita ", "")}`);
+    await criarPedido(admin, pedido, "permitir", `Limitação: ${nome.replace("Rejeita ", "")}`);
   }
 
   const itemTextoExcessivo = pedidoValido();
   itemTextoExcessivo.itens[0].nome = "n".repeat(1001);
-  await criarPedido(anonimo, itemTextoExcessivo, "permitir", "Limitação: textos de item não são limitados");
+  await criarPedido(admin, itemTextoExcessivo, "permitir", "Limitação: textos de item não são limitados");
 
   for (const [nome, alteracao] of [
     ["Rejeita total incoerente após alterar subtotal", (p: Pedido) => (p.subtotal += 1)],
@@ -169,75 +171,75 @@ try {
   ] as const) {
     const pedido = pedidoValido();
     alteracao(pedido);
-    await criarPedido(anonimo, pedido, "negar", nome);
+    await criarPedido(admin, pedido, "negar", nome);
   }
 
   const subtotalDivergenteDosItens = pedidoValido();
   subtotalDivergenteDosItens.subtotal += 1;
   subtotalDivergenteDosItens.total += 1;
-  await criarPedido(anonimo, subtotalDivergenteDosItens, "permitir", "Limitação: subtotal não é comparado à soma dos itens");
+  await criarPedido(admin, subtotalDivergenteDosItens, "permitir", "Limitação: subtotal não é comparado à soma dos itens");
 
   const pedidoEntrega = pedidoValido();
   pedidoEntrega.entrega = { tipo: "entrega", bairro: "Campo Limpo", endereco: "Rua Teste, 10" };
   pedidoEntrega.taxaEntrega = 500;
   pedidoEntrega.total = pedidoEntrega.subtotal + pedidoEntrega.taxaEntrega;
-  await criarPedido(anonimo, pedidoEntrega, "permitir", "Permite entrega com taxa e endereço");
+  await criarPedido(admin, pedidoEntrega, "permitir", "Permite entrega com taxa e endereço");
 
   const retiradaComTaxa = pedidoValido();
   retiradaComTaxa.taxaEntrega = 100;
   retiradaComTaxa.total += 100;
-  await criarPedido(anonimo, retiradaComTaxa, "negar", "Rejeita taxa em retirada");
+  await criarPedido(admin, retiradaComTaxa, "negar", "Rejeita taxa em retirada");
 
   const entregaSemEndereco = pedidoValido();
   entregaSemEndereco.entrega = { tipo: "entrega", bairro: null, endereco: null };
-  await criarPedido(anonimo, entregaSemEndereco, "negar", "Rejeita entrega sem bairro e endereço");
+  await criarPedido(admin, entregaSemEndereco, "negar", "Rejeita entrega sem bairro e endereço");
 
   const entregaExtra = pedidoValido();
   (entregaExtra.entrega as Pedido["entrega"] & { uid: string }).uid = "outro";
-  await criarPedido(anonimo, entregaExtra, "negar", "Rejeita campo extra na entrega");
+  await criarPedido(admin, entregaExtra, "negar", "Rejeita campo extra na entrega");
 
   const entregaCampoAusente = pedidoValido();
   delete (entregaCampoAusente.entrega as Partial<Pedido["entrega"]>).endereco;
   (entregaCampoAusente.entrega as Pedido["entrega"] & { uid: string }).uid = "outro";
-  await criarPedido(anonimo, entregaCampoAusente, "negar", "Rejeita campo obrigatório de entrega trocado por extra");
+  await criarPedido(admin, entregaCampoAusente, "negar", "Rejeita campo obrigatório de entrega trocado por extra");
 
   const clienteSemTelefone = pedidoValido();
   delete (clienteSemTelefone.cliente as Partial<Pedido["cliente"]>).telefone;
-  await criarPedido(anonimo, clienteSemTelefone, "negar", "Rejeita telefone obrigatório ausente");
+  await criarPedido(admin, clienteSemTelefone, "negar", "Rejeita telefone obrigatório ausente");
 
   const clienteExtra = pedidoValido();
   (clienteExtra.cliente as Pedido["cliente"] & { admin: boolean }).admin = true;
-  await criarPedido(anonimo, clienteExtra, "negar", "Rejeita campo extra no cliente");
+  await criarPedido(admin, clienteExtra, "negar", "Rejeita campo extra no cliente");
 
   const clienteTextoExcessivo = pedidoValido();
   clienteTextoExcessivo.cliente.nome = "n".repeat(1001);
-  await criarPedido(anonimo, clienteTextoExcessivo, "negar", "Rejeita nome do cliente acima de 1000 caracteres");
+  await criarPedido(admin, clienteTextoExcessivo, "negar", "Rejeita nome do cliente acima de 1000 caracteres");
 
   const observacaoExcessiva = pedidoValido();
   observacaoExcessiva.observacoes = "x".repeat(5001);
-  await criarPedido(anonimo, observacaoExcessiva, "negar", "Rejeita observação acima de 5000 caracteres");
+  await criarPedido(admin, observacaoExcessiva, "negar", "Rejeita observação acima de 5000 caracteres");
 
   const observacaoInvalida = pedidoValido();
   (observacaoInvalida as { observacoes: unknown }).observacoes = null;
-  await criarPedido(anonimo, observacaoInvalida, "negar", "Rejeita observação de tipo inválido");
+  await criarPedido(admin, observacaoInvalida, "negar", "Rejeita observação de tipo inválido");
 
   const timestampInvalido = pedidoValido();
   timestampInvalido.criadoEm = "2026-10-07T12:00:00Z";
-  await criarPedido(anonimo, timestampInvalido, "negar", "Rejeita criadoEm que não é timestamp");
+  await criarPedido(admin, timestampInvalido, "negar", "Rejeita criadoEm que não é timestamp");
 
   for (const [nome, campo, valor] of [
     ["Rejeita forma de pagamento inválida", "formaPagamento", "boleto"],
     ["Rejeita status diferente de novo", "status", "confirmado"],
   ] as const) {
     const pedido = { ...pedidoValido(), [campo]: valor };
-    await criarPedido(anonimo, pedido, "negar", nome);
+    await criarPedido(admin, pedido, "negar", nome);
   }
 
   const campoExtra = { ...pedidoValido(), campoInventado: "extra" };
-  await criarPedido(anonimo, campoExtra, "negar", "Rejeita campo extra no pedido");
+  await criarPedido(admin, campoExtra, "negar", "Rejeita campo extra no pedido");
   const campoAusente = { ...pedidoValido() } as Partial<Pedido>;
   delete campoAusente.observacoes;
-  await criarPedido(anonimo, campoAusente, "negar", "Rejeita campo obrigatório ausente no pedido");
+  await criarPedido(admin, campoAusente, "negar", "Rejeita campo obrigatório ausente no pedido");
 
   await verificar("Anônimo não lê pedido existente", "negar", () =>
     anonimo.collection("pedidos").doc("pedido-existente").get(),
