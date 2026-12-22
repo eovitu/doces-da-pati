@@ -10,7 +10,7 @@ A dona da loja atualiza os produtos em uma área administrativa.
 
 **Stack:** Next.js, React, TypeScript, Firebase (Firestore, Auth e Storage) e Vercel.
 
-![Página inicial da loja Os Doces da Pati](public/compartilhamento-pati-v2.jpg)
+![Página inicial da loja Os Doces da Pati](public/compartilhamento-pati-v3.jpg)
 
 ## O que o site faz
 
