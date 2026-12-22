@@ -4,9 +4,9 @@ rules_version = '2';
 //
 // - produtos, categorias, loja/info, entrega/config: leitura pública (é uma
 //   vitrine), escrita só de quem tem um documento em admins/{uid}.
-// - pedidos: qualquer cliente (mesmo anônimo) pode criar um pedido com campos
-//   de topo válidos; itens ainda não são inspecionados pelas regras. Leitura,
-//   alteração e exclusão exigem ser admin.
+// - pedidos: tudo exige ser admin. O site ainda não grava pedidos (eles seguem
+//   pelo WhatsApp), então criar sem login só serviria para abuso de cota.
+//   A criação também valida os campos de topo; os itens não são inspecionados.
 // - admins: leitura só do próprio documento; escrita nunca pelo cliente.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -90,7 +90,7 @@ service cloud.firestore {
 
     match /pedidos/{pedidoId} {
       allow read, update, delete: if isAdmin();
-      allow create: if isAdmin() || pedidoValido();
+      allow create: if isAdmin() && pedidoValido();
     }
   }
 }

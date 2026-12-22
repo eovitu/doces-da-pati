@@ -29,6 +29,8 @@ const karla = Karla({
   display: "swap",
 });
 
+const TITULO = "Espetinho de morango e doces na zona sul de SP | Os Doces da Pati";
+
 const descricao =
   "Espetinhos de morango e uva, pão de mel, bombom no pote, lanche e suco natural. " +
   "Feitos na hora na zona sul de São Paulo, com retirada no Parque Regina e entrega nos bairros vizinhos. Pedidos pelo WhatsApp.";
@@ -40,7 +42,7 @@ const googleSiteVerification = normalizeGoogleVerificationToken(
 export const metadata: Metadata = {
   metadataBase: SITE_URL,
   applicationName: SITE_NAME,
-  title: "Os Doces da Pati — Doces artesanais na zona sul de SP",
+  title: TITULO,
   description: descricao,
   alternates: {
     canonical: "/",
@@ -62,7 +64,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     siteName: SITE_NAME,
-    title: "Os Doces da Pati — Doces artesanais na zona sul de SP",
+    title: TITULO,
     description: descricao,
     url: "/",
     images: [
@@ -76,7 +78,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Os Doces da Pati — Doces artesanais na zona sul de SP",
+    title: TITULO,
     description: descricao,
     images: [{ url: SHARE_IMAGE_PATH, alt: SHARE_IMAGE_ALT }],
   },
