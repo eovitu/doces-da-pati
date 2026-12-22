@@ -1,16 +1,26 @@
 # Os Doces da Pati
 
+![Página inicial da loja Os Doces da Pati](public/compartilhamento-pati-v3.jpg)
+
+<p align="center">
+  <a href="https://doces-da-pati.vercel.app"><img src="docs/readme/no-ar.svg" height="44" alt="Ver no ar"></a>
+  <a href="https://www.eovitu.com.br"><img src="docs/readme/portfolio.svg" height="44" alt="Portfólio"></a>
+  <a href="https://www.linkedin.com/in/eovitu"><img src="docs/readme/linkedin.svg" height="44" alt="LinkedIn"></a>
+</p>
+
 [![CI](https://github.com/eovitu/doces-da-pati/actions/workflows/ci.yml/badge.svg)](https://github.com/eovitu/doces-da-pati/actions/workflows/ci.yml)
 
 Loja online de uma doceria da zona sul de São Paulo, feita para uma cliente real.
 O cliente escolhe os doces, monta o carrinho e envia o pedido pelo WhatsApp.
 A dona da loja atualiza os produtos em uma área administrativa.
 
-**No ar:** <https://doces-da-pati.vercel.app>
-
 **Stack:** Next.js, React, TypeScript, Firebase (Firestore, Auth e Storage) e Vercel.
 
-![Página inicial da loja Os Doces da Pati](public/compartilhamento-pati-v3.jpg)
+<p align="center">
+  <img src="docs/readme/1.svg" width="270" alt="Pedido pronto no WhatsApp da loja">
+  <img src="docs/readme/2.svg" width="270" alt="A dona atualiza tudo sozinha em /admin">
+  <img src="docs/readme/3.svg" width="270" alt="R$ 0 por mês de infraestrutura">
+</p>
 
 ## O que o site faz
 
@@ -51,7 +61,8 @@ npm run test:rules   # regras do Firestore no emulador (exige Java 21)
 O CI roda os dois em cada pull request. O `test:rules` não acessa o banco real.
 Os scripts de seed escrevem no Firestore configurado, então não os use como teste.
 
-## Estrutura
+<details>
+<summary><b>Estrutura das pastas</b></summary>
 
 ```text
 src/app/          páginas, incluindo /admin, /privacidade e /termos
@@ -63,6 +74,8 @@ storage.rules     regras de acesso às fotos
 ```
 
 A configuração do Firebase e da Vercel está em [`docs/SETUP.md`](docs/SETUP.md).
+
+</details>
 
 ## Autor
 
