@@ -215,18 +215,18 @@ alguma query, criar sob demanda pelo link que ele mesmo fornece no erro.
 
 ```
 - loja, categorias, produtos, entrega  → leitura pública, escrita só admin
-- pedidos                              → CREATE público (com validação
-                                          rígida), leitura/edição só admin
+- pedidos                              → só admin, inclusive para criar
 - admins                               → leitura só do próprio doc, escrita
                                           nunca pelo cliente (só pelo console)
 ```
 
-**Estado da implementação em 07/10/2026:** as regras atualmente validam os
+**Estado da implementação em 21/12/2026:** o site não grava pedidos, então a
+criação pública foi fechada. As regras também validam os
 campos de topo do pedido, valores monetários inteiros em centavos, timestamp e
 `total == subtotal + taxaEntrega`. Elas ainda **não** validam o schema nem os
 preços dos itens e **não** conferem se o subtotal corresponde à soma deles.
 Firebase App Check e seu enforcement também não foram implementados nem
-verificados; ainda há possibilidade de abuso de escrita. Os requisitos abaixo
+verificados. Os requisitos abaixo valem para quando a criação pública for reaberta:
 descrevem o contrato desejado e não devem ser lidos como controles já ativos.
 
 Quando a persistência de pedidos for implementada no frontend, será necessária
@@ -234,8 +234,8 @@ uma solução confiável para validar itens e valores, junto de uma política
 coerente para preço, subtotal e entrega. A regra parcial atual não comprova
 essas propriedades.
 
-**Atenção ao `create` público em `pedidos`.** É necessário (o cliente não está
-autenticado), mas uma regra permissiva demais deixa qualquer um escrever
+**Antes de reabrir o `create` público em `pedidos`.** Ele será necessário (o
+cliente não está autenticado), mas uma regra permissiva demais deixa qualquer um escrever
 documentos arbitrários no banco. Mitigações obrigatórias:
 
 1. Validar a forma do documento na própria rule: campos esperados presentes,
